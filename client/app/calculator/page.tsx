@@ -1308,43 +1308,12 @@ export default function CalculatorPage() {
 
       {/* Hero Section */}
       <section className="text-center py-12 px-4">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-[#4B6387]">
-          Business Valuation Calculator
-        </p>
-        <h1 className="mx-auto max-w-4xl text-3xl font-bold leading-tight text-gray-900 mb-4 md:text-4xl">
-          Business Valuation Tools Australia: Calculate Your Business Value
+        <h1 className="mx-auto max-w-4xl text-[clamp(28px,4vw,40px)] font-extrabold leading-[1.15] text-[#0f2540]">
+          Business Valuator
         </h1>
-        <p className="text-gray-600 max-w-2xl mx-auto mb-6">
+        <p className="mx-auto mt-3 max-w-2xl text-[17px] leading-relaxed text-[#45576a]">
           Five short steps. About five minutes. A professional valuation at the end.
         </p>
-
-        <Button className="bg-black hover:bg-gray-800" onClick={handleDownloadPDF} disabled={isDownloading || !canAttemptDownload}>
-          {!canAttemptDownload ? (
-            "Complete all steps to download"
-          ) : isDownloading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Downloading...
-            </>
-          ) : !isAuthenticated ? (
-            <>
-              <LogIn className="w-4 h-4 mr-2" />
-              Log in to Download
-            </>
-          ) : !hasCalculatorAccess ? (
-            <>
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              Purchase a valuation to download
-            </>
-          ) : (
-            <>
-              Download Valuation Document
-              <Download className="w-4 h-4 ml-2" />
-            </>
-          )}
-        </Button>
       </section>
 
       {/* Preparation checklist from the Valuator page preview */}
