@@ -1347,6 +1347,50 @@ export default function CalculatorPage() {
         </Button>
       </section>
 
+      {/* Preparation checklist from the Valuator page preview */}
+      <section
+        aria-labelledby="ready-title"
+        className="mx-auto mb-4 w-[calc(100%-2rem)] max-w-[760px] rounded-[14px] border border-[#d3e0f2] bg-white p-5 shadow-sm sm:w-[calc(100%-3rem)] sm:p-6 md:p-7"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-[#e3edfb]" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f66d1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="9" y="3" width="6" height="4" rx="1" />
+              <path d="m9 14 2 2 4-4" />
+            </svg>
+          </span>
+          <div>
+            <h2 id="ready-title" className="text-lg font-extrabold text-[#0f2540]">
+              Before you start, have these ready
+            </h2>
+            <p className="mt-0.5 text-sm text-[#45576a]">
+              With these to hand, the Valuator takes about five minutes.
+            </p>
+          </div>
+        </div>
+
+        <ul className="mt-5 grid list-none grid-cols-1 gap-x-6 gap-y-3 p-0 sm:grid-cols-2">
+          {[
+            "Profit and loss statements for the last 3 financial years",
+            "Balance sheets for the last 3 financial years",
+            "What you pay yourself (owner wages)",
+            "Private expenses and cash drawings paid through the business",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#14263a]">
+              <svg className="mt-0.5 flex-none" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f66d1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m20 6-11 11-5-5" />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-4 border-t border-[#e1e9f5] pt-3.5 text-[13px] leading-relaxed text-[#45576a]">
+          Owner wages and private expenses are added back to show what the business really earns.
+        </p>
+      </section>
+
       {/* Step Progress */}
       <div className="max-w-4xl mx-auto px-4">
         <StepProgress steps={steps} currentStep={currentStep} completedSteps={completedSteps} />
@@ -1728,13 +1772,6 @@ export default function CalculatorPage() {
             </p>
             <p className="mt-4 max-w-4xl leading-relaxed">
               The starting point is understanding what the business earns. That means reviewing normalised earnings, owner wages, private expenses and cash withdrawals. Read more about <Link href="/" className="font-semibold text-blue-700 underline underline-offset-2">how Intaleks values Australian businesses</Link>.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">What You Need Before You Start</h2>
-            <p className="mt-4 max-w-4xl leading-relaxed">
-              Have recent profit and loss statements and balance sheets ready, along with details of owner wages, private expenses and regular cash withdrawals. These details help show the business&apos;s underlying earnings. Complete information can make the process easier and gives the report more context.
             </p>
           </div>
 
