@@ -1307,59 +1307,63 @@ export default function CalculatorPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="text-center py-12 px-4">
-        <h1 className="mx-auto max-w-4xl text-[clamp(28px,4vw,40px)] font-extrabold leading-[1.15] text-[#0f2540]">
-          Business Valuator
+      <section className="px-4 py-12 text-center">
+        <h1 className="mx-auto max-w-[660px] text-[clamp(30px,4vw,40px)] font-extrabold leading-[1.15] text-[#0f2540]">
+          Don&apos;t pay thousands. Don&apos;t wait
+          <br />
+          months.
+          <br />
+          Get your business value today.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-[17px] leading-relaxed text-[#45576a]">
-          Five short steps. About five minutes. A professional valuation at the end.
+          In five short steps, you&apos;ll have a professional valuation of your business.
         </p>
       </section>
 
       {/* Preparation checklist from the Valuator page preview */}
       <section
         aria-labelledby="ready-title"
-        className="mx-auto mb-4 w-[calc(100%-2rem)] max-w-[760px] rounded-[14px] border border-[#d3e0f2] bg-white p-5 shadow-sm sm:w-[calc(100%-3rem)] sm:p-6 md:p-7"
+        className="mx-auto mb-4 w-[calc(100%-2rem)] max-w-[1100px] rounded-[16px] border border-[#d3e0f2] bg-white p-5 shadow-[0_18px_42px_rgba(15,37,64,0.12)] sm:w-[calc(100%-3rem)] sm:p-7 md:p-8"
       >
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-[#e3edfb]" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f66d1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[12px] bg-[#4b8df8] text-white" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
               <rect x="9" y="3" width="6" height="4" rx="1" />
               <path d="m9 14 2 2 4-4" />
             </svg>
           </span>
           <div>
-            <h2 id="ready-title" className="text-lg font-extrabold text-[#0f2540]">
-              Before you start, have these ready
-            </h2>
-            <p className="mt-0.5 text-sm text-[#45576a]">
-              With these to hand, the Valuator takes about five minutes.
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">
+              Before you start
             </p>
+            <h2 id="ready-title" className="mt-0.5 text-xl font-extrabold leading-tight text-[#0f2540]">
+              Have these ready
+            </h2>
           </div>
         </div>
 
-        <ul className="mt-5 grid list-none grid-cols-1 gap-x-6 gap-y-3 p-0 sm:grid-cols-2">
+        <ol className="mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-2">
           {[
             "Profit and loss statements for the last 3 financial years",
-            "Balance sheets for the last 3 financial years",
+            "Current balance sheet and estimated market value of your assets, e.g. motor vehicles and equipment",
             "What you pay yourself (owner wages)",
             "Private expenses and cash drawings paid through the business",
-          ].map((item) => (
-            <li key={item} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#14263a]">
-              <svg className="mt-0.5 flex-none" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f66d1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m20 6-11 11-5-5" />
-              </svg>
+          ].map((item, index) => (
+            <li key={item} className="flex min-h-[58px] items-center gap-3 rounded-[12px] bg-[#102947] px-3.5 py-3 text-[15px] font-medium leading-snug text-white shadow-[0_5px_12px_rgba(15,37,64,0.18)]">
+              <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-[#4b8df8] text-base font-extrabold text-[#0f2540]">
+                {index + 1}
+              </span>
               <span>{item}</span>
             </li>
           ))}
-        </ul>
+        </ol>
 
-        <p className="mt-4 border-t border-[#e1e9f5] pt-3.5 text-[13px] leading-relaxed text-[#45576a]">
+        <p className="mt-4 text-sm leading-relaxed text-[#45576a]">
+          <span className="font-semibold text-[#14263a]">With these to hand, it takes about five minutes.</span>{" "}
           Owner wages and private expenses are added back to show what the business really earns.
         </p>
       </section>
-
       {/* Step Progress */}
       <div className="max-w-4xl mx-auto px-4">
         <StepProgress steps={steps} currentStep={currentStep} completedSteps={completedSteps} />
