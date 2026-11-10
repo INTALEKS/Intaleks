@@ -60,7 +60,7 @@ const officeLocations = [
 
 export function Footer() {
   return (
-    <footer className="w-full mt-20 bg-[#0d1117] text-white">
+    <footer className="w-full mt-20 bg-[#102947] text-white">
       <div className="w-full px-5 py-10 sm:px-8 lg:px-12 lg:py-12">
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 mb-8 md:mb-12">

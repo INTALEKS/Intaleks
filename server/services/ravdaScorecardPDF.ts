@@ -450,27 +450,33 @@ function drawGuidanceCoverPage(doc: PDFKit.PDFDocument, data: RAVDAData, fonts: 
     });
 
   const companyIdentifiers = [
-    data.acn?.trim() ? `ACN:  ${data.acn.trim()}` : null,
-    data.abn?.trim() ? `ABN:  ${data.abn.trim()}` : null,
+    data.acn?.trim() ? `ACN: ${data.acn.trim()}` : null,
+    data.abn?.trim() ? `ABN: ${data.abn.trim()}` : null,
   ].filter((value): value is string => Boolean(value));
   if (companyIdentifiers.length > 0) {
-    const identifierText = companyIdentifiers.join("     •     ");
-    const identifierY = titleY + 37;
-    doc.font(fonts.semibold).fontSize(7.5);
-    const identifierWidth = Math.min(doc.widthOfString(identifierText) + 22, PAGE.width - PAGE.marginX * 2);
-    doc.roundedRect(PAGE.marginX + 2, identifierY - 3, identifierWidth, 20, 10).fill(REPORT_NAVY);
-    doc
-      .font(fonts.semibold)
-      .fontSize(7.5)
-      .fillColor("#FFFFFF")
-      .text(identifierText, PAGE.marginX + 13, identifierY + 3, {
-        width: identifierWidth - 22,
-        lineBreak: false,
-        ellipsis: true,
-      });
+    const identifierY = titleY + 42;
+    const identifierFontSize = 8;
+    const identifierGap = 12;
+    doc.font(fonts.semibold).fontSize(identifierFontSize);
+    const identifierWidths = companyIdentifiers.map((identifier) => doc.widthOfString(identifier));
+    const identifierWidth = Math.min(identifierWidths.reduce((sum, width) => sum + width, 0) + identifierGap * (companyIdentifiers.length - 1) + 22, PAGE.width - PAGE.marginX * 2);
+    doc.roundedRect(PAGE.marginX + 2, identifierY - 3, identifierWidth, 21, 10).fill(REPORT_NAVY);
+    let identifierX = PAGE.marginX + 13;
+    companyIdentifiers.forEach((identifier, index) => {
+      doc
+        .font(fonts.semibold)
+        .fontSize(identifierFontSize)
+        .fillColor("#FFFFFF")
+        .text(identifier, identifierX, identifierY + 3, {
+          width: identifierWidth - 22,
+          lineBreak: false,
+          ellipsis: true,
+        });
+      identifierX += identifierWidths[index] + identifierGap;
+    });
   }
 
-  const titleBottomY = titleY + (companyIdentifiers.length > 0 ? 60 : 45);
+  const titleBottomY = titleY + (companyIdentifiers.length > 0 ? 65 : 45);
   doc
     .moveTo(PAGE.marginX, titleBottomY)
     .lineTo(PAGE.width - PAGE.marginX, titleBottomY)

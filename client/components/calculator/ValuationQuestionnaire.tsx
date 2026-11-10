@@ -165,6 +165,16 @@ const questions: Question[] = [
 export function ValuationQuestionnaire({ scores, onScoresChange, onCalculate, isCalculating = false, calculatedMultiple, baseMultiple, scoreFactor, totalScore, category, overrideMultiple, onOverrideChange }: ValuationQuestionnaireProps) {
   const [expandedQuestion, setExpandedQuestion] = useState<number | null>(0);
 
+  const handleQuestionToggle = (index: number) => {
+    const opening = expandedQuestion !== index;
+    setExpandedQuestion(opening ? index : null);
+    if (opening) {
+      window.setTimeout(() => {
+        document.getElementById(`assessment-question-${index}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 0);
+    }
+  };
+
   const handleScoreChange = (key: keyof QuestionnaireScores, value: number) => {
     onScoresChange({ ...scores, [key]: value });
   };
@@ -195,8 +205,8 @@ export function ValuationQuestionnaire({ scores, onScoresChange, onCalculate, is
       {/* Questions */}
       <div className="space-y-3 sm:space-y-4">
         {questions.map((question, index) => (
-          <div key={question.key} className="border rounded-lg overflow-hidden">
-            <button onClick={() => setExpandedQuestion(expandedQuestion === index ? null : index)} className="w-full px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition-colors">
+          <div key={question.key} id={`assessment-question-${index}`} className="border rounded-lg overflow-hidden scroll-mt-6">
+            <button onClick={() => handleQuestionToggle(index)} className="w-full px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition-colors">
               <div className="flex items-center gap-2 sm:gap-3">
                 <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold", scores[question.key] > 0 ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-600")}>{scores[question.key] || index + 1}</div>
                 <div className="text-left">
