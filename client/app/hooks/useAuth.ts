@@ -54,13 +54,16 @@ export function useAuth(returnUrl: string = "/") {
       return await ApiClient.register(data.email, data.password, data.firstName, data.lastName, data.referralCode);
     },
     onSuccess: (data, variables) => {
-      toast.success("Registration successful! Please check your email.");
+      toast.success(data.verificationEmailSent === false
+        ? "Account created. The verification email did not send; use the resend option."
+        : "Registration successful! Please check your email.");
       if (typeof window !== "undefined" && returnUrl && returnUrl !== "/") {
         localStorage.setItem("postVerifyReturnUrl", returnUrl);
       }
       // Redirect to verify email page with email parameter
       const verifyUrl = new URL("/auth/verify-email", window.location.origin);
       verifyUrl.searchParams.set("email", variables.email);
+      if (data.verificationEmailSent === false) verifyUrl.searchParams.set("sendFailed", "1");
       if (returnUrl && returnUrl !== "/") {
         verifyUrl.searchParams.set("returnUrl", returnUrl);
       }

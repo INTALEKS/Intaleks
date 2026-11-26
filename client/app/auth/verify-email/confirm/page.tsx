@@ -139,6 +139,9 @@ function VerifyEmailConfirmContent() {
 
         {status === "error" && (
           <div className="w-full space-y-3">
+            <button onClick={() => router.push("/auth/verify-email")} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 shadow-lg">
+              Request a fresh verification link
+            </button>
             <button onClick={() => router.push("/signup")} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 shadow-lg">
               Back to Sign Up
             </button>

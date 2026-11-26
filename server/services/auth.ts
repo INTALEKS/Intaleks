@@ -39,6 +39,7 @@ export interface RegisterRequest {
 export interface RegisterResponse {
   success: boolean;
   message?: string;
+  verificationEmailSent?: boolean;
   token?: string;
   user?: {
     id: string;
@@ -175,11 +176,19 @@ export class AuthService {
         },
       });
 
-      // Send verification email (non-blocking)
-      emailService.sendVerificationEmail(user.email, verificationToken, userFirstName || undefined, userLastName || undefined).catch((error) => {
+      // Wait for the provider response so we never tell a new user that an
+      // email was sent when the provider rejected it or could not deliver it.
+      let verificationEmailSent = false;
+      try {
+        verificationEmailSent = await emailService.sendVerificationEmail(
+          user.email,
+          verificationToken,
+          userFirstName || undefined,
+          userLastName || undefined,
+        );
+      } catch (error) {
         console.error("Failed to send verification email:", error);
-        // Don't fail registration if email fails
-      });
+      }
 
       const tokenPayload: TokenPayload = { userId: user.id, email: user.email, role: user.role };
       const token = this.generateToken(tokenPayload);
@@ -198,7 +207,10 @@ export class AuthService {
           termsAcceptedAt: user.termsAcceptedAt,
           emailVerified: user.emailVerified,
         },
-        message: "Registration successful. A verification email has been sent to your inbox.",
+        verificationEmailSent,
+        message: verificationEmailSent
+          ? "Registration successful. A verification email has been sent to your inbox."
+          : "Your account was created, but the verification email could not be sent. Use the resend option to try again.",
       };
     } catch (error) {
       console.error("Registration error:", error);
@@ -592,7 +604,19 @@ export class AuthService {
       });
 
       // Send verification email
-      await emailService.sendVerificationEmail(user.email, verificationToken, user.firstName || undefined, user.lastName || undefined);
+      const sent = await emailService.sendVerificationEmail(
+        user.email,
+        verificationToken,
+        user.firstName || undefined,
+        user.lastName || undefined,
+      );
+
+      if (!sent) {
+        return {
+          success: false,
+          message: "The verification email could not be sent. Please try again later or contact support.",
+        };
+      }
 
       return {
         success: true,

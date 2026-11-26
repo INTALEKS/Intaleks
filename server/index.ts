@@ -104,6 +104,7 @@ const apiLimiter = rateLimit({
 // Apply rate limiting to credential / password reset endpoints
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/resend-verification", authLimiter);
 app.use("/api/auth/forgot-password", authLimiter);
 app.use("/api/auth/reset-password", authLimiter);
 

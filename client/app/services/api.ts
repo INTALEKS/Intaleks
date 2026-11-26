@@ -70,6 +70,7 @@ export interface SubscriptionPlan {
 export interface AuthResponse {
   success: boolean;
   message?: string;
+  verificationEmailSent?: boolean;
   user?: User;
 }
 
@@ -131,6 +132,20 @@ export class ApiClient {
     } catch (err) {
       throw err;
     }
+  }
+
+  static async resendVerificationEmail(email: string): Promise<{ success: boolean; message: string }> {
+    const response = await fetch(`${this.BASE_URL}/auth/resend-verification`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ email }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data?.message || "Could not resend the verification email");
+    }
+    return data;
   }
 
   /**

@@ -38,6 +38,7 @@ router.post("/register", validateRequest(registerSchema), async (req: Request, r
     return res.status(201).json({
       success: true,
       message: result.message || "Registration successful. Please check your email to verify your account.",
+      verificationEmailSent: result.verificationEmailSent ?? false,
       user: result.user,
     });
   } catch (error: any) {
