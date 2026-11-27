@@ -171,16 +171,20 @@ function SubscribeButton() {
 
 export default function CalculatorPage() {
   const router = useRouter();
-  const { isAuthenticated, hasActiveSubscription, hasCouponAccess, couponUsed, hasCalculatorAccess, hasRetailValuationAccess, subscriptionStatus, user } = useAuthState();
+  const { isAuthentiating, isAuthenticated, hasActiveSubscription, hasCouponAccess, couponUsed, hasCalculatorAccess, hasRetailValuationAccess, subscriptionStatus, user } = useAuthState();
   const queryClient = useQueryClient();
   const { getMultiple } = useValuationMultiples();
 
   // Helper function to get initial state from localStorage with expiration check
-  const calculatorOwnerId = isAuthenticated ? user?.id || "pending-account" : "guest";
+  const calculatorOwnerId = isAuthentiating ? "pending-account" : isAuthenticated ? user?.id || "pending-account" : "guest";
   const getInitialState = (ownerId: string) => {
     if (typeof window === "undefined") {
       return null;
     }
+
+    // Authentication is still resolving. Do not misclassify an account draft
+    // as guest data and delete it before the profile request completes.
+    if (ownerId === "pending-account") return null;
 
     try {
       const savedState = localStorage.getItem(CALCULATOR_STORAGE_KEY);
@@ -234,6 +238,8 @@ export default function CalculatorPage() {
   const [hasRestoredData, setHasRestoredData] = useState(false);
   const [isInitialMount, setIsInitialMount] = useState(true);
   const [draftSaveStatus, setDraftSaveStatus] = useState("Draft is loading");
+  const [draftReadyOwnerId, setDraftReadyOwnerId] = useState<string | null>(null);
+  const [draftSyncReadyOwnerId, setDraftSyncReadyOwnerId] = useState<string | null>(null);
   const skipNextDraftSaveRef = useRef(false);
   const activeDraftOwnerRef = useRef(calculatorOwnerId);
   const draftSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -376,24 +382,27 @@ export default function CalculatorPage() {
   useEffect(() => {
     if (activeDraftOwnerRef.current === calculatorOwnerId) return;
     activeDraftOwnerRef.current = calculatorOwnerId;
+    setDraftReadyOwnerId(null);
+    setDraftSyncReadyOwnerId(null);
     skipNextDraftSaveRef.current = true;
+    const ownerInitialState = getInitialState(calculatorOwnerId);
     localStorage.removeItem("intaleks_retail_valuation_document_id");
     localStorage.removeItem(RETAIL_DOCUMENT_OWNER_KEY);
     localStorage.removeItem("companyLogo");
     setActiveRetailCorrectionDocumentId(null);
     setRetailCompanyIdentifiersLocked(false);
-    setCompanyName("");
-    setAcn("");
-    setAbn("");
-    setStartedYear("");
-    setEmployees("");
-    setStage("");
-    setValuationReason("");
+    setCompanyName(ownerInitialState?.companyName || "");
+    setAcn(ownerInitialState?.acn || "");
+    setAbn(ownerInitialState?.abn || "");
+    setStartedYear(ownerInitialState?.startedYear || "");
+    setEmployees(ownerInitialState?.employees || "");
+    setStage(ownerInitialState?.stage || "");
+    setValuationReason(ownerInitialState?.valuationReason || "");
     setCompanyLogo(null);
-    setCountry("australia");
-    setIndustry("");
-    setCustomMultiple("");
-    setQuestionnaireScores({
+    setCountry(ownerInitialState?.country || "australia");
+    setIndustry(ownerInitialState?.industry || "");
+    setCustomMultiple(ownerInitialState?.customMultiple || "");
+    setQuestionnaireScores(ownerInitialState?.questionnaireScores || {
       ownerDependence: 0,
       recurringRevenue: 0,
       customerConcentration: 0,
@@ -405,24 +414,27 @@ export default function CalculatorPage() {
       marginStability: 0,
       externalRisk: 0,
     });
-    setCalculatedMultiple(undefined);
-    setMultipleCategory(undefined);
-    setTotalScore(undefined);
-    setUseQuestionnaireMultiple(false);
-    setSelectedYears(defaultFinancialColumns());
-    setFinancialData({});
-    setSuperRate(0.12);
-    setOwnerSalaryData({});
-    setAddbacks([
+    setCalculatedMultiple(ownerInitialState?.calculatedMultiple);
+    setMultipleCategory(ownerInitialState?.multipleCategory);
+    setTotalScore(ownerInitialState?.totalScore);
+    setUseQuestionnaireMultiple(Boolean(ownerInitialState?.useQuestionnaireMultiple));
+    setSelectedYears(ownerInitialState?.selectedYears?.map((year) => ({
+      ...year,
+      periodDate: year.periodDate ? new Date(year.periodDate) : new Date(DEFAULT_PERIOD_DATES[year.type]),
+    })) || defaultFinancialColumns());
+    setFinancialData(ownerInitialState?.financialData || {});
+    setSuperRate(ownerInitialState?.superRate ?? 0.12);
+    setOwnerSalaryData(ownerInitialState?.ownerSalaryData || {});
+    setAddbacks(ownerInitialState?.addbacks || [
       { id: "1", reason: "", customReason: "", values: {} },
       { id: "2", reason: "", customReason: "", values: {} },
       { id: "3", reason: "", customReason: "", values: {} },
     ]);
-    setAssets({});
-    setLiabilities({});
-    setTotalDebt("");
-    setCashEquivalents("");
-    setOpenSections({ 1: true, 2: false, 3: false, 4: false, 5: false });
+    setAssets(ownerInitialState?.assets || {});
+    setLiabilities(ownerInitialState?.liabilities || {});
+    setTotalDebt(ownerInitialState?.totalDebt || "");
+    setCashEquivalents(ownerInitialState?.cashEquivalents || "");
+    setOpenSections(ownerInitialState?.openSections || { 1: true, 2: false, 3: false, 4: false, 5: false });
     setShowValuationReport(false);
     setServerCalculatedValues(null);
     setDraftSaveStatus("Loading this account's draft…");
@@ -1134,9 +1146,13 @@ export default function CalculatorPage() {
   // Save state to localStorage whenever it changes
   useEffect(() => {
     // Skip saving on initial mount to avoid overwriting with default values
-    if (isInitialMount) {
+    if (isInitialMount || isAuthentiating) {
       return;
     }
+
+    // Never save the temporary reset/default state while an account's server
+    // draft is still loading. A slow request must not overwrite the saved data.
+    if (isAuthenticated && hasCalculatorAccess && user?.id && draftReadyOwnerId !== user.id) return;
 
     if (skipNextDraftSaveRef.current) {
       skipNextDraftSaveRef.current = false;
@@ -1203,7 +1219,7 @@ export default function CalculatorPage() {
         console.error("Failed to save local calculator draft:", error);
       }
 
-      if (isAuthenticated && hasCalculatorAccess && user?.id) {
+      if (isAuthenticated && hasCalculatorAccess && user?.id && draftSyncReadyOwnerId === user.id) {
         const accountDraft: Record<string, unknown> = { ...stateToSave };
         delete accountDraft.companyLogoData;
         delete accountDraft.companyLogoName;
@@ -1227,7 +1243,7 @@ export default function CalculatorPage() {
     return () => {
       if (draftSaveTimerRef.current) clearTimeout(draftSaveTimerRef.current);
     };
-  }, [isInitialMount, calculatorOwnerId, isAuthenticated, hasCalculatorAccess, user?.id, companyName, acn, abn, startedYear, employees, stage, country, industry, valuationReason, customMultiple, questionnaireScores, calculatedMultiple, multipleCategory, totalScore, useQuestionnaireMultiple, selectedYears, financialData, superRate, ownerSalaryData, addbacks, assets, liabilities, totalDebt, cashEquivalents, openSections, companyLogo]);
+  }, [isInitialMount, isAuthentiating, calculatorOwnerId, isAuthenticated, hasCalculatorAccess, user?.id, draftReadyOwnerId, draftSyncReadyOwnerId, companyName, acn, abn, startedYear, employees, stage, country, industry, valuationReason, customMultiple, questionnaireScores, calculatedMultiple, multipleCategory, totalScore, useQuestionnaireMultiple, selectedYears, financialData, superRate, ownerSalaryData, addbacks, assets, liabilities, totalDebt, cashEquivalents, openSections, companyLogo]);
 
   // Restore logo and check terms on mount
   useEffect(() => {
@@ -1288,9 +1304,14 @@ export default function CalculatorPage() {
             } else {
               setDraftSaveStatus(remoteDraft ? "Your latest draft is on this device." : "Your account is ready to save a draft.");
             }
+            if (activeDraftOwnerRef.current === user.id) {
+              setDraftReadyOwnerId(user.id);
+              setDraftSyncReadyOwnerId(user.id);
+            }
           } catch {
             // Local drafts remain available if the network or API is temporarily unavailable.
-            setDraftSaveStatus("Could not sync your account draft. This device still has its local draft.");
+            setDraftSaveStatus("Could not load the account draft. Saved data was left untouched; reload to try again.");
+            if (activeDraftOwnerRef.current === user.id) setDraftReadyOwnerId(user.id);
           }
         } else {
           setDraftSaveStatus("Drafts are saved on this device only. Sign in with paid access to sync across devices.");
@@ -1341,9 +1362,10 @@ export default function CalculatorPage() {
       }
     };
 
+    if (isAuthentiating) return;
     initialize();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, hasCalculatorAccess, user]);
+  }, [isAuthentiating, isAuthenticated, hasCalculatorAccess, user?.id]);
 
   // Clear localStorage after successful download
   const clearSavedData = () => {
