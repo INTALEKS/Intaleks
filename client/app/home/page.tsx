@@ -493,6 +493,21 @@ function StepsSection() {
       <div className="max-w-[1120px] mx-auto">
         <Eyebrow>How it works</Eyebrow>
         <SectionH2>Professional business valuation in five simple steps</SectionH2>
+        <p className="mt-3 max-w-2xl text-[15.5px] text-[#5A6472]">
+          Watch the walkthrough, then follow the steps below to prepare and complete your valuation.
+        </p>
+        <div className="mx-auto mt-7 max-w-[960px] overflow-hidden rounded-[16px] border border-[#DDE5F0] bg-black shadow-[0_12px_32px_rgba(15,37,64,0.12)]">
+          <video
+            className="block aspect-video h-auto w-full"
+            controls
+            playsInline
+            preload="metadata"
+            aria-label="Instructional walkthrough showing how to use the Intaleks valuation calculator"
+          >
+            <source src="/intaleks-valuation-walkthrough.mp4" type="video/mp4" />
+            Your browser does not support embedded video. You can still follow the written steps below.
+          </video>
+        </div>
         <div className="mt-7 border-t border-[#E3E8F0]">
           {steps.map((s) => (
             <div
@@ -505,7 +520,7 @@ function StepsSection() {
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap gap-3 mt-6">
+        <div className="mt-7 flex flex-wrap justify-center gap-3 text-center">
           {["No complicated spreadsheets", "No waiting weeks", "No expensive consulting engagements"].map(
             (pill) => (
               <span

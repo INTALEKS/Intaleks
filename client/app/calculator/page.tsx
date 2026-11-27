@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { ArrowLeft, Download, Loader2, LogIn } from "lucide-react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { ArrowLeft, Download, Loader2, LogIn, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar, Footer } from "@/components/home";
 import { AccordionSection, CountryIndustrySelector, FinancialDataTable, AddbacksTable, OwnersSalaryTable, type OwnerSalaryYearData, StepProgress, CompanyQuestionnaire, ValuationDocumentList, ValuationSummaryCard, FinancialInfoSelector, columnsToYearLabels, type FinancialColumn } from "@/components/calculator";
@@ -19,6 +19,7 @@ import { ValuationQuestionnaire } from "@/components/calculator/ValuationQuestio
 import { useCalculatePreview } from "@/app/hooks/useQuestionnaire";
 import { useValuationMultiples } from "@/app/hooks/useValuationMultiples";
 import { useCalculateValuation } from "@/app/hooks/useCalculator";
+import { CalculatorDraftAPI } from "@/app/services/calculator";
 import { useCreateCheckout } from "@/app/hooks/usePayments";
 import type { QuestionnaireScores } from "@/lib/questionnaire-api";
 import type { CalculateValuationResponse } from "@/app/services/calculator";
@@ -29,6 +30,8 @@ import Link from "next/link";
 // LocalStorage key for calculator data persistence
 const CALCULATOR_STORAGE_KEY = "intaleks_calculator_data";
 const CALCULATOR_TIMESTAMP_KEY = "intaleks_calculator_timestamp";
+const CALCULATOR_OWNER_KEY = "intaleks_calculator_owner";
+const RETAIL_DOCUMENT_OWNER_KEY = "intaleks_retail_valuation_document_owner";
 const CACHE_EXPIRY_MS = 1 * 60 * 60 * 1000; // 1 hour in milliseconds
 const VALUATION_PURPOSES = [
   "Purchase of a Business",
@@ -95,6 +98,9 @@ interface CalculatorState {
   addbacks: Array<{ id: string; reason: string; customReason?: string; values: Record<string, string> }>;
   assets: Record<string, string>;
   liabilities: Record<string, string>;
+  totalDebt?: string;
+  cashEquivalents?: string;
+  openSections?: Record<number, boolean>;
   companyLogoData?: string; // base64 encoded logo
   companyLogoName?: string;
   companyLogoType?: string;
@@ -170,7 +176,8 @@ export default function CalculatorPage() {
   const { getMultiple } = useValuationMultiples();
 
   // Helper function to get initial state from localStorage with expiration check
-  const getInitialState = () => {
+  const calculatorOwnerId = isAuthenticated ? user?.id || "pending-account" : "guest";
+  const getInitialState = (ownerId: string) => {
     if (typeof window === "undefined") {
       return null;
     }
@@ -178,6 +185,15 @@ export default function CalculatorPage() {
     try {
       const savedState = localStorage.getItem(CALCULATOR_STORAGE_KEY);
       const savedTimestamp = localStorage.getItem(CALCULATOR_TIMESTAMP_KEY);
+      const savedOwnerId = localStorage.getItem(CALCULATOR_OWNER_KEY);
+
+      // Never restore browser data written under a different account.
+      if (savedState && (savedOwnerId ? savedOwnerId !== ownerId : ownerId !== "guest")) {
+        localStorage.removeItem(CALCULATOR_STORAGE_KEY);
+        localStorage.removeItem(CALCULATOR_TIMESTAMP_KEY);
+        localStorage.removeItem(CALCULATOR_OWNER_KEY);
+        return null;
+      }
 
       if (savedState) {
         // If there's data but no timestamp, it's old data - clear it
@@ -212,17 +228,29 @@ export default function CalculatorPage() {
     return null;
   };
 
-  const initialState = getInitialState();
+  const initialState = getInitialState(calculatorOwnerId);
 
   // Track if we've restored data from localStorage
   const [hasRestoredData, setHasRestoredData] = useState(false);
   const [isInitialMount, setIsInitialMount] = useState(true);
+  const [draftSaveStatus, setDraftSaveStatus] = useState("Draft is loading");
+  const skipNextDraftSaveRef = useRef(false);
+  const activeDraftOwnerRef = useRef(calculatorOwnerId);
+  const draftSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftSavePromiseRef = useRef<Promise<void> | null>(null);
   const [activeRetailCorrectionDocumentId, setActiveRetailCorrectionDocumentId] = useState<string | null>(null);
   const [retailCompanyIdentifiersLocked, setRetailCompanyIdentifiersLocked] = useState(false);
 
   useEffect(() => {
-    setActiveRetailCorrectionDocumentId(localStorage.getItem("intaleks_retail_valuation_document_id"));
-  }, []);
+    const savedOwner = localStorage.getItem(RETAIL_DOCUMENT_OWNER_KEY);
+    const documentId = localStorage.getItem("intaleks_retail_valuation_document_id");
+    if (documentId && savedOwner === calculatorOwnerId) {
+      setActiveRetailCorrectionDocumentId(documentId);
+    } else if (documentId) {
+      localStorage.removeItem("intaleks_retail_valuation_document_id");
+      localStorage.removeItem(RETAIL_DOCUMENT_OWNER_KEY);
+    }
+  }, [calculatorOwnerId]);
 
   useEffect(() => {
     if (user?.retailValuationEnabled && activeRetailCorrectionDocumentId) {
@@ -330,24 +358,75 @@ export default function CalculatorPage() {
   const [liabilities, setLiabilities] = useState<Record<string, string>>(initialState?.liabilities || {});
 
   // Equity Value Calculation (China & Indonesia only)
-  const [totalDebt, setTotalDebt] = useState("");
-  const [cashEquivalents, setCashEquivalents] = useState("");
+  const [totalDebt, setTotalDebt] = useState(initialState?.totalDebt || "");
+  const [cashEquivalents, setCashEquivalents] = useState(initialState?.cashEquivalents || "");
 
   // ============================================
   // UI State
   // ============================================
   const [openSections, setOpenSections] = useState<Record<number, boolean>>({
-    1: true,
-    2: false,
-    3: false,
-    4: false,
-    5: false,
+    ...(initialState?.openSections || { 1: true, 2: false, 3: false, 4: false, 5: false }),
   });
   const [isDownloading, setIsDownloading] = useState(false);
   const [showValuationReport, setShowValuationReport] = useState(false);
   const [serverCalculatedValues, setServerCalculatedValues] = useState<CalculateValuationResponse | null>(null);
 
   const calculateValuationMutation = useCalculateValuation();
+
+  useEffect(() => {
+    if (activeDraftOwnerRef.current === calculatorOwnerId) return;
+    activeDraftOwnerRef.current = calculatorOwnerId;
+    skipNextDraftSaveRef.current = true;
+    localStorage.removeItem("intaleks_retail_valuation_document_id");
+    localStorage.removeItem(RETAIL_DOCUMENT_OWNER_KEY);
+    localStorage.removeItem("companyLogo");
+    setActiveRetailCorrectionDocumentId(null);
+    setRetailCompanyIdentifiersLocked(false);
+    setCompanyName("");
+    setAcn("");
+    setAbn("");
+    setStartedYear("");
+    setEmployees("");
+    setStage("");
+    setValuationReason("");
+    setCompanyLogo(null);
+    setCountry("australia");
+    setIndustry("");
+    setCustomMultiple("");
+    setQuestionnaireScores({
+      ownerDependence: 0,
+      recurringRevenue: 0,
+      customerConcentration: 0,
+      managementDepth: 0,
+      growthRate: 0,
+      competitiveAdvantage: 0,
+      revenueDiversification: 0,
+      systemsScalability: 0,
+      marginStability: 0,
+      externalRisk: 0,
+    });
+    setCalculatedMultiple(undefined);
+    setMultipleCategory(undefined);
+    setTotalScore(undefined);
+    setUseQuestionnaireMultiple(false);
+    setSelectedYears(defaultFinancialColumns());
+    setFinancialData({});
+    setSuperRate(0.12);
+    setOwnerSalaryData({});
+    setAddbacks([
+      { id: "1", reason: "", customReason: "", values: {} },
+      { id: "2", reason: "", customReason: "", values: {} },
+      { id: "3", reason: "", customReason: "", values: {} },
+    ]);
+    setAssets({});
+    setLiabilities({});
+    setTotalDebt("");
+    setCashEquivalents("");
+    setOpenSections({ 1: true, 2: false, 3: false, 4: false, 5: false });
+    setShowValuationReport(false);
+    setServerCalculatedValues(null);
+    setDraftSaveStatus("Loading this account's draft…");
+  }, [calculatorOwnerId]);
 
   // ============================================
   // CALCULATED VALUES
@@ -883,6 +962,7 @@ export default function CalculatorPage() {
       const generatedDocumentId = await downloadValuationPDF(reportData);
       if (user?.retailValuationEnabled && generatedDocumentId) {
         localStorage.setItem("intaleks_retail_valuation_document_id", generatedDocumentId);
+        localStorage.setItem(RETAIL_DOCUMENT_OWNER_KEY, user.id);
         setActiveRetailCorrectionDocumentId(generatedDocumentId);
         setRetailCompanyIdentifiersLocked(true);
       }
@@ -1058,6 +1138,11 @@ export default function CalculatorPage() {
       return;
     }
 
+    if (skipNextDraftSaveRef.current) {
+      skipNextDraftSaveRef.current = false;
+      return;
+    }
+
     const saveState = async () => {
       // Convert logo to base64 if present
       let logoData: string | undefined;
@@ -1097,9 +1182,14 @@ export default function CalculatorPage() {
         useQuestionnaireMultiple,
         selectedYears,
         financialData,
+        superRate,
+        ownerSalaryData,
         addbacks,
         assets,
         liabilities,
+        totalDebt,
+        cashEquivalents,
+        openSections,
         companyLogoData: logoData,
         companyLogoName: logoName,
         companyLogoType: logoType,
@@ -1108,19 +1198,65 @@ export default function CalculatorPage() {
       try {
         localStorage.setItem(CALCULATOR_STORAGE_KEY, JSON.stringify(stateToSave));
         localStorage.setItem(CALCULATOR_TIMESTAMP_KEY, Date.now().toString());
-        console.log("Calculator data saved to localStorage");
+        localStorage.setItem(CALCULATOR_OWNER_KEY, calculatorOwnerId);
       } catch (error) {
-        console.error("Failed to save calculator state:", error);
+        console.error("Failed to save local calculator draft:", error);
+      }
+
+      if (isAuthenticated && hasCalculatorAccess && user?.id) {
+        const accountDraft: Record<string, unknown> = { ...stateToSave };
+        delete accountDraft.companyLogoData;
+        delete accountDraft.companyLogoName;
+        delete accountDraft.companyLogoType;
+        setDraftSaveStatus("Saving draft to your account…");
+        const savePromise = CalculatorDraftAPI.save(accountDraft);
+        draftSavePromiseRef.current = savePromise;
+        try {
+          await savePromise;
+          setDraftSaveStatus(`Draft saved to your account at ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
+        } catch {
+          // Don't log or expose draft contents. Keep local state and show a clear save warning.
+          setDraftSaveStatus("Draft not synced yet. Check your connection and keep this browser open.");
+        } finally {
+          if (draftSavePromiseRef.current === savePromise) draftSavePromiseRef.current = null;
+        }
       }
     };
 
-    saveState();
-  }, [isInitialMount, companyName, acn, abn, startedYear, employees, stage, country, industry, customMultiple, questionnaireScores, calculatedMultiple, multipleCategory, totalScore, useQuestionnaireMultiple, selectedYears, financialData, addbacks, assets, liabilities, companyLogo]);
+    draftSaveTimerRef.current = setTimeout(() => { void saveState(); }, 800);
+    return () => {
+      if (draftSaveTimerRef.current) clearTimeout(draftSaveTimerRef.current);
+    };
+  }, [isInitialMount, calculatorOwnerId, isAuthenticated, hasCalculatorAccess, user?.id, companyName, acn, abn, startedYear, employees, stage, country, industry, valuationReason, customMultiple, questionnaireScores, calculatedMultiple, multipleCategory, totalScore, useQuestionnaireMultiple, selectedYears, financialData, superRate, ownerSalaryData, addbacks, assets, liabilities, totalDebt, cashEquivalents, openSections, companyLogo]);
 
   // Restore logo and check terms on mount
   useEffect(() => {
     const initialize = async () => {
       try {
+        if (isAuthenticated && hasCalculatorAccess && user?.id) {
+          setDraftSaveStatus("Checking your saved valuation draft…");
+          try {
+            const remoteDraft = await CalculatorDraftAPI.get();
+            const localOwner = localStorage.getItem(CALCULATOR_OWNER_KEY);
+            const localTimestamp = localOwner === user.id
+              ? Number(localStorage.getItem(CALCULATOR_TIMESTAMP_KEY) || 0)
+              : 0;
+            if (remoteDraft && Date.parse(remoteDraft.updatedAt) > localTimestamp) {
+              localStorage.setItem(CALCULATOR_STORAGE_KEY, JSON.stringify(remoteDraft.data));
+              localStorage.setItem(CALCULATOR_TIMESTAMP_KEY, Date.now().toString());
+              localStorage.setItem(CALCULATOR_OWNER_KEY, user.id);
+              window.location.reload();
+              return;
+            }
+            setDraftSaveStatus(remoteDraft ? "Your latest draft is on this device." : "Your account is ready to save a draft.");
+          } catch {
+            // Local drafts remain available if the network or API is temporarily unavailable.
+            setDraftSaveStatus("Could not sync your account draft. This device still has its local draft.");
+          }
+        } else {
+          setDraftSaveStatus("Drafts are saved on this device only. Sign in with paid access to sync across devices.");
+        }
+
         // Restore logo from base64 if present
         if (initialState?.companyLogoData && initialState?.companyLogoName && initialState?.companyLogoType) {
           try {
@@ -1168,7 +1304,7 @@ export default function CalculatorPage() {
 
     initialize();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, hasCalculatorAccess, user]);
 
   // Clear localStorage after successful download
   const clearSavedData = () => {
@@ -1302,6 +1438,75 @@ export default function CalculatorPage() {
     }
   };
 
+  const handleResetInputs = async () => {
+    const confirmed = window.confirm("Reset all calculator inputs and delete the saved draft for this account? This cannot be undone.");
+    if (!confirmed) return;
+
+    if (draftSaveTimerRef.current) {
+      clearTimeout(draftSaveTimerRef.current);
+      draftSaveTimerRef.current = null;
+    }
+    try {
+      if (draftSavePromiseRef.current) await draftSavePromiseRef.current.catch(() => undefined);
+      if (isAuthenticated) await CalculatorDraftAPI.clear();
+    } catch {
+      toast.error("The saved draft could not be reset. Please try again.");
+      return;
+    }
+
+    skipNextDraftSaveRef.current = true;
+    for (const key of [CALCULATOR_STORAGE_KEY, CALCULATOR_TIMESTAMP_KEY, CALCULATOR_OWNER_KEY, "intaleks_retail_valuation_document_id", RETAIL_DOCUMENT_OWNER_KEY, "companyLogo"]) {
+      localStorage.removeItem(key);
+    }
+    setCompanyName("");
+    setAcn("");
+    setAbn("");
+    setStartedYear("");
+    setEmployees("");
+    setStage("");
+    setValuationReason("");
+    setCompanyLogo(null);
+    setCountry("australia");
+    setIndustry("");
+    setCustomMultiple("");
+    setQuestionnaireScores({
+      ownerDependence: 0,
+      recurringRevenue: 0,
+      customerConcentration: 0,
+      managementDepth: 0,
+      growthRate: 0,
+      competitiveAdvantage: 0,
+      revenueDiversification: 0,
+      systemsScalability: 0,
+      marginStability: 0,
+      externalRisk: 0,
+    });
+    setCalculatedMultiple(undefined);
+    setMultipleCategory(undefined);
+    setTotalScore(undefined);
+    setUseQuestionnaireMultiple(false);
+    setSelectedYears(defaultFinancialColumns());
+    setFinancialData({});
+    setSuperRate(0.12);
+    setOwnerSalaryData({});
+    setAddbacks([
+      { id: "1", reason: "", customReason: "", values: {} },
+      { id: "2", reason: "", customReason: "", values: {} },
+      { id: "3", reason: "", customReason: "", values: {} },
+    ]);
+    setAssets({});
+    setLiabilities({});
+    setTotalDebt("");
+    setCashEquivalents("");
+    setOpenSections({ 1: true, 2: false, 3: false, 4: false, 5: false });
+    setShowValuationReport(false);
+    setServerCalculatedValues(null);
+    setActiveRetailCorrectionDocumentId(null);
+    setRetailCompanyIdentifiersLocked(false);
+    setDraftSaveStatus("Draft reset");
+    toast.success("Calculator inputs and saved draft reset.");
+  };
+
   return (
     <div className="min-h-screen bg-linear-to-b from-blue-50 via-white to-white">
       <Navbar />
@@ -1367,6 +1572,13 @@ export default function CalculatorPage() {
       {/* Step Progress */}
       <div className="max-w-4xl mx-auto px-4">
         <StepProgress steps={steps} currentStep={currentStep} completedSteps={completedSteps} />
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 pt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-gray-500" role="status">{draftSaveStatus}</p>
+        <Button type="button" variant="outline" size="sm" onClick={handleResetInputs} className="self-end sm:self-auto">
+          <RotateCcw className="mr-2 h-4 w-4" /> Reset inputs
+        </Button>
       </div>
 
       {/* Main Content */}
@@ -1694,10 +1906,18 @@ export default function CalculatorPage() {
               <h2 id="previous-valuations-title" className="text-lg font-semibold text-gray-900">My previous valuations</h2>
               <p className="mt-1 text-sm text-gray-600">View or download reports you have created before.</p>
               {user?.retailValuationEnabled && Number((user as { retailValuationCredits?: number }).retailValuationCredits || 0) > 0 && (
-                <Button className="mt-3" variant="outline" onClick={() => {
+              <Button className="mt-3" variant="outline" onClick={async () => {
+                try {
+                  await CalculatorDraftAPI.clear();
+                } catch {
+                  toast.error("The previous draft could not be cleared. Please try again.");
+                  return;
+                }
                   localStorage.removeItem("intaleks_retail_valuation_document_id");
+                  localStorage.removeItem(RETAIL_DOCUMENT_OWNER_KEY);
                   localStorage.removeItem(CALCULATOR_STORAGE_KEY);
                   localStorage.removeItem(CALCULATOR_TIMESTAMP_KEY);
+                localStorage.removeItem(CALCULATOR_OWNER_KEY);
                   window.location.reload();
                 }}>Start another purchased valuation</Button>
               )}
@@ -1708,7 +1928,9 @@ export default function CalculatorPage() {
                 if (!doc.inputData || typeof doc.inputData !== "object") return;
                 localStorage.setItem(CALCULATOR_STORAGE_KEY, JSON.stringify(doc.inputData));
                 localStorage.setItem(CALCULATOR_TIMESTAMP_KEY, Date.now().toString());
+                localStorage.setItem(CALCULATOR_OWNER_KEY, user?.id || "guest");
                 localStorage.setItem("intaleks_retail_valuation_document_id", doc.id);
+                if (user?.id) localStorage.setItem(RETAIL_DOCUMENT_OWNER_KEY, user.id);
                 window.location.reload();
               }}
               onViewDocument={(doc) => {

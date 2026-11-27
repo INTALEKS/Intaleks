@@ -57,6 +57,7 @@ model User {
   adminActions      AdminAction[]      @relation("AdminActions")
   targetActions     AdminAction[]      @relation("TargetActions")
   valuationDocuments ValuationDocument[]
+  calculatorDraft    CalculatorDraft?
   questionnaireResponses QuestionnaireResponse[]
   redeemedCoupons   CouponCode[]
   affiliateProfile  AffiliateProfile?
@@ -68,6 +69,18 @@ model User {
   partnerMemberships               PartnerMembership[]
 
   @@map("users")
+}
+
+model CalculatorDraft {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  data      Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("calculator_drafts")
 }
 
 enum AffiliateApplicationStatus {

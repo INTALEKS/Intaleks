@@ -19,6 +19,11 @@ const calculationRateLimiter = new RateLimiterMemory({
   duration: 3600, // Per hour
 });
 
+const draftSaveRateLimiter = new RateLimiterMemory({
+  points: 300,
+  duration: 3600,
+});
+
 /**
  * Middleware to rate limit PDF generation
  */
@@ -50,6 +55,20 @@ export const rateLimitCalculation = async (req: Request, res: Response, next: Ne
     res.status(429).json({
       error: "Too many requests",
       message: "You have exceeded the calculation limit. Please try again later.",
+      retryAfter: 3600,
+    });
+  }
+};
+
+export const rateLimitDraftSave = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = req.user?.id || req.ip || "anonymous";
+    await draftSaveRateLimiter.consume(userId);
+    next();
+  } catch {
+    res.status(429).json({
+      error: "Too many draft saves",
+      message: "Your draft is saving frequently. Please wait a moment and try again.",
       retryAfter: 3600,
     });
   }
