@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { BarChart3, Building2, Calculator, Check, ClipboardCheck, FileDown } from "lucide-react";
 import { Navbar } from "@/components/home/Navbar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SampleReportSection } from "@/components/home/SampleReportSection";
@@ -480,22 +481,26 @@ function WhySection() {
 ───────────────────────────────────────────── */
 
 const steps = [
-  { n: "01", title: "Enter your business details", body: "Tell us about your industry, location and business structure." },
-  { n: "02", title: "Complete a business assessment", body: "Answer straightforward questions about your operations, strengths and risks." },
-  { n: "03", title: "Add financial information", body: "Enter the key financial figures that drive valuation outcomes." },
-  { n: "04", title: "Generate your valuation", body: "Intaleks applies recognised valuation methodologies and relevant market benchmarks." },
-  { n: "05", title: "Download your report", body: "Receive a detailed report you can use to support important business decisions." },
+  { n: "1", icon: Building2, title: "Enter your business details", body: "Tell us about your industry, location and business structure." },
+  { n: "2", icon: ClipboardCheck, title: "Complete a business assessment", body: "Answer straightforward questions about your operations, strengths and risks." },
+  { n: "3", icon: BarChart3, title: "Add financial information", body: "Enter the key financial figures that drive valuation outcomes." },
+  { n: "4", icon: Calculator, title: "Generate your valuation", body: "Intaleks applies recognised valuation methodologies and relevant market benchmarks." },
+  { n: "5", icon: FileDown, title: "Download your report", body: "Receive a detailed report you can use to support important business decisions." },
 ];
 
 function StepsSection() {
+  const benefits = ["No complicated spreadsheets", "No waiting weeks", "No expensive consulting engagements"];
+
   return (
     <section className="py-16 px-6" id="how">
       <div className="max-w-[1120px] mx-auto">
-        <Eyebrow>How it works</Eyebrow>
-        <SectionH2>Professional business valuation in five simple steps</SectionH2>
-        <p className="mt-3 max-w-2xl text-[15.5px] text-[#5A6472]">
-          Watch the walkthrough, then follow the steps below to prepare and complete your valuation.
-        </p>
+        <div className="mx-auto max-w-[780px] px-3 text-center">
+          <div className="flex justify-center"><Eyebrow>How it works</Eyebrow></div>
+          <SectionH2 className="mx-auto max-w-[720px]">Professional business valuation in five simple steps</SectionH2>
+          <p className="mx-auto mt-3 max-w-2xl text-[15.5px] text-[#5A6472]">
+            Watch the walkthrough, then follow the steps below to prepare and complete your valuation.
+          </p>
+        </div>
         <div className="mx-auto mt-7 max-w-[960px] overflow-hidden rounded-[16px] border border-[#DDE5F0] bg-black shadow-[0_12px_32px_rgba(15,37,64,0.12)]">
           <video
             className="block aspect-video h-auto w-full"
@@ -508,29 +513,45 @@ function StepsSection() {
             Your browser does not support embedded video. You can still follow the written steps below.
           </video>
         </div>
-        <div className="mt-7 border-t border-[#E3E8F0]">
-          {steps.map((s) => (
-            <div
-              key={s.n}
-              className="grid grid-cols-[70px_1fr] md:grid-cols-[70px_260px_1fr] gap-5 items-baseline py-5 border-b border-[#E3E8F0]"
-            >
-              <span className="text-[15px] font-extrabold text-[#3B82F6]">{s.n}</span>
-              <h3 className="text-[18px] font-bold">{s.title}</h3>
-              <p className="text-[15.5px] text-[#5A6472] col-start-2 md:col-start-3">{s.body}</p>
-            </div>
-          ))}
+        <div className="relative mx-auto mt-12 max-w-[1120px]">
+          <div aria-hidden="true" className="absolute left-[10%] right-[10%] top-4 hidden h-px bg-[#A9C6FF] lg:block" />
+          <div aria-hidden="true" className="relative mb-3 hidden grid-cols-5 lg:grid">
+            {steps.map((step) => (
+              <div key={step.n} className="flex justify-center">
+                <span className="z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#3478F6] text-sm font-bold text-white ring-4 ring-white">
+                  {step.n}
+                </span>
+              </div>
+            ))}
+          </div>
+          <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-3">
+            {steps.map((step) => {
+              const Icon = step.icon;
+              return (
+                <li key={step.n} className="rounded-[14px] border border-[#DCE7F8] bg-white px-5 py-5 shadow-[0_5px_18px_rgba(15,37,64,0.045)] transition duration-200 hover:-translate-y-1 hover:border-[#8CB1FA] hover:shadow-[0_12px_28px_rgba(36,93,190,0.10)] lg:px-4 lg:pt-5">
+                  <div className="mb-4 flex items-center justify-between lg:hidden">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3478F6] text-sm font-bold text-white">{step.n}</span>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#EAF1FE] text-[#2563EB]">
+                      <Icon aria-hidden="true" className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                    </span>
+                  </div>
+                  <div className="mx-auto mb-4 hidden h-11 w-11 items-center justify-center rounded-[12px] bg-[#EAF1FE] text-[#2563EB] lg:flex">
+                    <Icon aria-hidden="true" className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                  </div>
+                  <h3 className="mx-auto max-w-[13rem] text-center text-[16px] font-bold leading-snug text-[#102947]">{step.title}</h3>
+                  <p className="mt-2.5 text-center text-[13.5px] leading-relaxed text-[#5A6472]">{step.body}</p>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-        <div className="mt-7 flex flex-wrap justify-center gap-3 text-center">
-          {["No complicated spreadsheets", "No waiting weeks", "No expensive consulting engagements"].map(
-            (pill) => (
-              <span
-                key={pill}
-                className="bg-[#EAF1FE] text-[#2563EB] rounded-full px-[18px] py-2 text-[14.5px] font-semibold"
-              >
-                {pill}
-              </span>
-            ),
-          )}
+        <div className="mt-8 flex flex-wrap justify-center gap-3 text-center">
+          {benefits.map((benefit) => (
+            <span key={benefit} className="inline-flex items-center gap-2 rounded-full bg-[#EAF1FE] px-4 py-2.5 text-[13.5px] font-semibold text-[#2563EB] sm:px-[18px] sm:text-[14.5px]">
+              <Check aria-hidden="true" className="h-4 w-4 flex-none" strokeWidth={2.5} />
+              {benefit}
+            </span>
+          ))}
         </div>
       </div>
     </section>
