@@ -1267,7 +1267,9 @@ export default function CalculatorPage() {
               setUseQuestionnaireMultiple(Boolean(restoredState.useQuestionnaireMultiple));
               setSelectedYears(restoredState.selectedYears?.map((year) => ({
                 ...year,
-                periodDate: new Date(year.periodDate),
+                periodDate: year.periodDate
+                  ? new Date(year.periodDate)
+                  : new Date(DEFAULT_PERIOD_DATES[year.type]),
               })) || defaultFinancialColumns());
               setFinancialData(restoredState.financialData || {});
               setSuperRate(restoredState.superRate ?? 0.12);
