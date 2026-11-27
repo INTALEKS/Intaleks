@@ -1242,13 +1242,50 @@ export default function CalculatorPage() {
               ? Number(localStorage.getItem(CALCULATOR_TIMESTAMP_KEY) || 0)
               : 0;
             if (remoteDraft && Date.parse(remoteDraft.updatedAt) > localTimestamp) {
-              localStorage.setItem(CALCULATOR_STORAGE_KEY, JSON.stringify(remoteDraft.data));
-              localStorage.setItem(CALCULATOR_TIMESTAMP_KEY, Date.now().toString());
+              const restoredState = remoteDraft.data as unknown as CalculatorState;
+              localStorage.setItem(CALCULATOR_STORAGE_KEY, JSON.stringify(restoredState));
+              localStorage.setItem(
+                CALCULATOR_TIMESTAMP_KEY,
+                Math.max(Date.now(), Date.parse(remoteDraft.updatedAt)).toString(),
+              );
               localStorage.setItem(CALCULATOR_OWNER_KEY, user.id);
-              window.location.reload();
-              return;
+              skipNextDraftSaveRef.current = true;
+              setCompanyName(restoredState.companyName || "");
+              setAcn(restoredState.acn || "");
+              setAbn(restoredState.abn || "");
+              setStartedYear(restoredState.startedYear || "");
+              setEmployees(restoredState.employees || "");
+              setStage(restoredState.stage || "");
+              setValuationReason(normalizeValuationPurpose(restoredState.valuationReason));
+              setCountry(restoredState.country || "australia");
+              setIndustry(restoredState.industry || "");
+              setCustomMultiple(restoredState.customMultiple || "");
+              if (restoredState.questionnaireScores) setQuestionnaireScores(restoredState.questionnaireScores);
+              setCalculatedMultiple(restoredState.calculatedMultiple);
+              setMultipleCategory(restoredState.multipleCategory);
+              setTotalScore(restoredState.totalScore);
+              setUseQuestionnaireMultiple(Boolean(restoredState.useQuestionnaireMultiple));
+              setSelectedYears(restoredState.selectedYears?.map((year) => ({
+                ...year,
+                periodDate: new Date(year.periodDate),
+              })) || defaultFinancialColumns());
+              setFinancialData(restoredState.financialData || {});
+              setSuperRate(restoredState.superRate ?? 0.12);
+              setOwnerSalaryData(restoredState.ownerSalaryData || {});
+              setAddbacks(restoredState.addbacks || [
+                { id: "1", reason: "", customReason: "", values: {} },
+                { id: "2", reason: "", customReason: "", values: {} },
+                { id: "3", reason: "", customReason: "", values: {} },
+              ]);
+              setAssets(restoredState.assets || {});
+              setLiabilities(restoredState.liabilities || {});
+              setTotalDebt(restoredState.totalDebt || "");
+              setCashEquivalents(restoredState.cashEquivalents || "");
+              setOpenSections(restoredState.openSections || { 1: true, 2: false, 3: false, 4: false, 5: false });
+              setDraftSaveStatus("Your saved valuation draft is ready to continue.");
+            } else {
+              setDraftSaveStatus(remoteDraft ? "Your latest draft is on this device." : "Your account is ready to save a draft.");
             }
-            setDraftSaveStatus(remoteDraft ? "Your latest draft is on this device." : "Your account is ready to save a draft.");
           } catch {
             // Local drafts remain available if the network or API is temporarily unavailable.
             setDraftSaveStatus("Could not sync your account draft. This device still has its local draft.");

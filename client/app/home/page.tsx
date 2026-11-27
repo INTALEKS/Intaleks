@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { BarChart3, Building2, Calculator, Check, ClipboardCheck, FileDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { Navbar } from "@/components/home/Navbar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SampleReportSection } from "@/components/home/SampleReportSection";
@@ -481,11 +481,11 @@ function WhySection() {
 ───────────────────────────────────────────── */
 
 const steps = [
-  { n: "1", icon: Building2, title: "Enter your business details", body: "Tell us about your industry, location and business structure." },
-  { n: "2", icon: ClipboardCheck, title: "Complete a business assessment", body: "Answer straightforward questions about your operations, strengths and risks." },
-  { n: "3", icon: BarChart3, title: "Add financial information", body: "Enter the key financial figures that drive valuation outcomes." },
-  { n: "4", icon: Calculator, title: "Generate your valuation", body: "Intaleks applies recognised valuation methodologies and relevant market benchmarks." },
-  { n: "5", icon: FileDown, title: "Download your report", body: "Receive a detailed report you can use to support important business decisions." },
+  { n: "1", title: "Enter your business details", body: "Tell us about your industry, location and business structure." },
+  { n: "2", title: "Complete a business assessment", body: "Answer straightforward questions about your operations, strengths and risks." },
+  { n: "3", title: "Add financial information", body: "Enter the key financial figures that drive valuation outcomes." },
+  { n: "4", title: "Generate your valuation", body: "Intaleks applies recognised valuation methodologies and relevant market benchmarks." },
+  { n: "5", title: "Download your report", body: "Receive a detailed report you can use to support important business decisions." },
 ];
 
 function StepsSection() {
@@ -526,17 +526,10 @@ function StepsSection() {
           </div>
           <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-3">
             {steps.map((step) => {
-              const Icon = step.icon;
               return (
                 <li key={step.n} className="rounded-[14px] border border-[#DCE7F8] bg-white px-5 py-5 shadow-[0_5px_18px_rgba(15,37,64,0.045)] transition duration-200 hover:-translate-y-1 hover:border-[#8CB1FA] hover:shadow-[0_12px_28px_rgba(36,93,190,0.10)] lg:px-4 lg:pt-5">
-                  <div className="mb-4 flex items-center justify-between lg:hidden">
+                  <div className="mb-3 flex justify-center lg:hidden">
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3478F6] text-sm font-bold text-white">{step.n}</span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#EAF1FE] text-[#2563EB]">
-                      <Icon aria-hidden="true" className="h-[22px] w-[22px]" strokeWidth={1.8} />
-                    </span>
-                  </div>
-                  <div className="mx-auto mb-4 hidden h-11 w-11 items-center justify-center rounded-[12px] bg-[#EAF1FE] text-[#2563EB] lg:flex">
-                    <Icon aria-hidden="true" className="h-[22px] w-[22px]" strokeWidth={1.8} />
                   </div>
                   <h3 className="mx-auto max-w-[13rem] text-center text-[16px] font-bold leading-snug text-[#102947]">{step.title}</h3>
                   <p className="mt-2.5 text-center text-[13.5px] leading-relaxed text-[#5A6472]">{step.body}</p>
