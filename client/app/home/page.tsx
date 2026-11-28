@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { Navbar } from "@/components/home/Navbar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SampleReportSection } from "@/components/home/SampleReportSection";
@@ -94,8 +94,9 @@ function Hero() {
               alt="Aleks, Intaleks CEO and Qualified Business Valuer"
               fill
               priority
+              unoptimized
               sizes="(min-width: 1024px) 44vw, 100vw"
-              className="object-cover object-top lg:object-center"
+              className="object-cover object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#102947]/35 via-transparent to-transparent" aria-hidden="true" />
             <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-[10px] bg-[#102947]/95 px-4 py-2.5 text-sm leading-snug text-white shadow-lg sm:bottom-5 sm:left-5">
@@ -118,16 +119,26 @@ function Hero() {
               <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-[#D8E5F5] sm:text-lg">
                 Get clear, professional-grade guidance on what your business is worth—in minutes, not weeks.
               </p>
-              <div className="mt-8 sm:mt-9">
+              <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center">
+                <div className="flex w-full max-w-[360px] flex-col items-center sm:w-auto sm:items-start">
+                  <Link
+                    href="/calculator"
+                    className="inline-flex min-h-14 w-full items-center justify-center rounded-[10px] bg-[#2F78E6] px-7 py-4 text-center text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition-colors hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:max-w-none sm:px-10 sm:text-lg"
+                  >
+                    Start My Business Valuation
+                  </Link>
+                  <p className="mt-3 text-sm font-medium leading-relaxed text-[#D8E5F5] sm:text-base">
+                    only $495 AUD
+                  </p>
+                </div>
                 <Link
-                  href="/calculator"
-                  className="inline-flex min-h-14 w-full max-w-[360px] items-center justify-center rounded-[10px] bg-[#2F78E6] px-7 py-4 text-center text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition hover:-translate-y-0.5 hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:max-w-none sm:px-10 sm:text-lg"
+                  href="#video-demo"
+                  aria-label="Watch how Intaleks works in a 4 minute 49 second video"
+                  className="inline-flex min-h-14 w-full max-w-[360px] items-center justify-center gap-2 rounded-[10px] border border-white/70 bg-white/5 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:max-w-none sm:text-base"
                 >
-                  Start My Business Valuation
+                  <Play aria-hidden="true" className="h-4 w-4 fill-current" />
+                  <span>Watch it work · 4:49</span>
                 </Link>
-                <p className="mt-4 text-sm font-medium leading-relaxed text-[#D8E5F5] sm:text-base">
-                  only $495 AUD
-                </p>
               </div>
             </div>
           </div>
@@ -501,7 +512,7 @@ function StepsSection() {
             Watch the walkthrough, then follow the steps below to prepare and complete your valuation.
           </p>
         </div>
-        <div className="mx-auto mt-7 max-w-[960px] overflow-hidden rounded-[16px] border border-[#DDE5F0] bg-black shadow-[0_12px_32px_rgba(15,37,64,0.12)]">
+        <div id="video-demo" className="mx-auto mt-7 max-w-[960px] scroll-mt-24 overflow-hidden rounded-[16px] border border-[#DDE5F0] bg-black shadow-[0_12px_32px_rgba(15,37,64,0.12)]">
           <video
             className="block aspect-video h-auto w-full"
             controls
