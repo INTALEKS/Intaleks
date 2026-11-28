@@ -119,11 +119,11 @@ function Hero() {
               <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-[#D8E5F5] sm:text-lg">
                 Get clear, professional-grade guidance on what your business is worth—in minutes, not weeks.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center">
-                <div className="flex w-full max-w-[360px] flex-col items-center sm:w-auto sm:items-start">
+              <div className="mt-8 flex flex-row flex-wrap items-center gap-3 sm:mt-9">
+                <div className="flex flex-col items-center sm:items-start">
                   <Link
                     href="/calculator"
-                    className="inline-flex min-h-14 w-full items-center justify-center rounded-[10px] bg-[#2F78E6] px-7 py-4 text-center text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition-colors hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:max-w-none sm:px-10 sm:text-lg"
+                    className="inline-flex min-h-14 items-center justify-center rounded-[10px] bg-[#2F78E6] px-5 py-4 text-center text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition-colors hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:px-10 sm:text-lg"
                   >
                     Start My Business Valuation
                   </Link>
@@ -133,11 +133,11 @@ function Hero() {
                 </div>
                 <Link
                   href="#video-demo"
-                  aria-label="Watch how Intaleks works in a 4 minute 49 second video"
-                  className="inline-flex min-h-14 w-full max-w-[360px] items-center justify-center gap-2 rounded-[10px] border border-white/70 bg-white/5 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:max-w-none sm:text-base"
+                  aria-label="Watch how Intaleks works"
+                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-[10px] border border-white/70 bg-white/5 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:text-base"
                 >
                   <Play aria-hidden="true" className="h-4 w-4 fill-current" />
-                  <span>Watch it work · 4:49</span>
+                  <span>Watch the demo</span>
                 </Link>
               </div>
             </div>
