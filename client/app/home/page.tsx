@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Check, Play } from "lucide-react";
+import { ArrowUp, Check, Play } from "lucide-react";
 import { Navbar } from "@/components/home/Navbar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SampleReportSection } from "@/components/home/SampleReportSection";
@@ -79,6 +79,61 @@ function TickItem({ children }: { children: React.ReactNode }) {
   );
 }
 
+function ScrollToTopButton() {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    let frameId: number | null = null;
+
+    const updateVisibility = () => {
+      frameId = null;
+      const root = document.documentElement;
+      const maxScroll = root.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      setIsVisible(progress >= 0.7);
+    };
+
+    const scheduleUpdate = () => {
+      if (frameId === null) frameId = window.requestAnimationFrame(updateVisibility);
+    };
+
+    updateVisibility();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    resizeObserver.observe(document.documentElement);
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      resizeObserver.disconnect();
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={scrollToTop}
+      aria-label="Scroll to top"
+      aria-hidden={!isVisible}
+      tabIndex={isVisible ? 0 : -1}
+      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#2F78E6] text-white shadow-[0_8px_24px_rgba(16,41,71,0.28)] transition-all duration-200 hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-[#102947] focus-visible:outline-offset-4 sm:bottom-8 sm:right-8 sm:h-14 sm:w-14 ${
+        isVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
+      }`}
+    >
+      <ArrowUp aria-hidden="true" className="h-5 w-5" strokeWidth={2.5} />
+    </button>
+  );
+}
+
 /* ─────────────────────────────────────────────
    1. HERO
 ───────────────────────────────────────────── */
@@ -119,7 +174,7 @@ function Hero() {
               <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-[#D8E5F5] sm:text-lg">
                 Get clear, professional-grade guidance on what your business is worth—in minutes, not weeks.
               </p>
-              <div className="mt-8 flex flex-row flex-wrap items-center gap-3 sm:mt-9">
+              <div className="mt-8 flex flex-row flex-wrap items-start gap-3 sm:mt-9">
                 <div className="flex flex-col items-center sm:items-start">
                   <Link
                     href="/calculator"
@@ -833,6 +888,7 @@ export default function HomeLandingPage() {
         <HomepageFAQs />
       </main>
       <HomeFooter />
+      <ScrollToTopButton />
     </div>
   );
 }
