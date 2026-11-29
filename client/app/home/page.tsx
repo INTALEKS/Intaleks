@@ -174,22 +174,22 @@ function Hero() {
               <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-[#D8E5F5] sm:text-lg">
                 Get clear, professional-grade guidance on what your business is worth—in minutes, not weeks.
               </p>
-              <div className="mt-8 flex flex-row flex-wrap items-start gap-3 sm:mt-9">
-                <div className="flex flex-col items-center sm:items-start">
+              <div className="mt-8 flex w-full max-w-[420px] flex-col items-stretch gap-3 sm:mt-9 sm:max-w-full sm:flex-row sm:flex-wrap sm:items-start">
+                <div className="flex w-full flex-col sm:w-auto">
                   <Link
                     href="/calculator"
-                    className="inline-flex min-h-14 items-center justify-center rounded-[10px] bg-[#2F78E6] px-5 py-4 text-center text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition-colors hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:px-10 sm:text-lg"
+                    className="inline-flex min-h-14 w-full flex-col items-center justify-center rounded-[10px] bg-[#2F78E6] px-5 py-3.5 text-center text-base font-bold leading-tight text-white shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition-colors hover:bg-[#1D66D2] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:px-7 sm:py-3.5 sm:text-lg lg:px-10"
                   >
                     Start My Business Valuation
+                    <span className="mt-1 text-sm font-medium leading-tight text-white/85 sm:text-[13px]">
+                      only $495
+                    </span>
                   </Link>
-                  <p className="mt-3 text-sm font-medium leading-relaxed text-[#D8E5F5] sm:text-base">
-                    only $495 AUD
-                  </p>
                 </div>
                 <Link
                   href="#video-demo"
                   aria-label="Watch how Intaleks works"
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-[10px] border border-white/70 bg-white/5 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:text-base"
+                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-[10px] border border-white/70 bg-white/5 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 sm:w-auto sm:text-base"
                 >
                   <Play aria-hidden="true" className="h-4 w-4 fill-current" />
                   <span>Watch the demo</span>
