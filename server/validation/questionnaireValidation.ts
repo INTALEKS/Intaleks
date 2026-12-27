@@ -69,10 +69,21 @@ export const submitQuestionnaireSchema = Joi.object({
     "any.required": "Country is required",
     "any.only": "Country must be one of: australia, canada, united kingdom, united states",
   }),
-  industry: Joi.string().valid("construction", "finance", "healthcare", "hospitality", "manufacturing", "professional", "retail", "service", "technology", "wholesale", "other").required().messages({
+  industry: Joi.string().valid(
+    "construction", "finance", "healthcare", "hospitality", "manufacturing", "professional", "retail", "service", "technology", "wholesale", "other",
+    "accommodation-motels-caravan-parks-leasehold", "accounting-practices", "aged-care", "automotive-dealerships",
+    "automotive-workshops-mechanical-panel", "childcare", "cleaning-facilities-management", "construction-building",
+    "education-training-rto", "equipment-hire", "financial-planning-mortgage-broking", "fitness-gyms", "hair-beauty",
+    "healthcare-medical-dental-allied-health", "hospitality-cafes-restaurants-takeaway", "labour-hire-recruitment",
+    "logistics-warehousing", "manufacturing-engineering", "ndis-disability-services", "online-retail-e-commerce",
+    "professional-services-legal-consulting-marketing", "pubs-hotels-leasehold", "real-estate-agency-property-management",
+    "retail-shopfront", "security-services", "supermarkets-convenience", "technology-it-services-software",
+    "trades-electrical-plumbing-air-conditioning", "transport-road-freight-courier", "waste-environmental-services",
+    "wholesale-distribution",
+  ).required().messages({
     "string.empty": "Industry is required",
     "any.required": "Industry is required",
-    "any.only": "Industry must be one of: construction, finance, healthcare, hospitality, manufacturing, professional, retail, service, technology, wholesale, other",
+    "any.only": "Select an industry from the current Australian industry list",
   }),
   valuationDocumentId: Joi.string().optional().allow(null),
   overrideMultiple: Joi.number().min(0).max(1000).optional().allow(null).messages({

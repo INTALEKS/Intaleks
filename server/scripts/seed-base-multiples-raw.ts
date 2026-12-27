@@ -6,6 +6,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import Stripe from "stripe";
+import { getCurrentAustralianIndustryMultiples } from "../data/current-australian-industry-multiples";
 
 const prisma = new PrismaClient();
 
@@ -294,6 +295,17 @@ const baseMultiples: BaseMultiple[] = [
   { country: "indonesia", industry: "other", scoreRange: "20-29", multiple: 1.25 },
   { country: "indonesia", industry: "other", scoreRange: "<20", multiple: 0.75 },
 ];
+
+// Keep the production and reset seed data aligned with the current Australian list.
+for (const currentMultiple of getCurrentAustralianIndustryMultiples()) {
+  const existingIndex = baseMultiples.findIndex((multiple) =>
+    multiple.country === currentMultiple.country &&
+    multiple.industry === currentMultiple.industry &&
+    multiple.scoreRange === currentMultiple.scoreRange,
+  );
+  if (existingIndex >= 0) baseMultiples.splice(existingIndex, 1);
+  baseMultiples.push(currentMultiple);
+}
 
 async function main() {
   // Check if multiples already exist

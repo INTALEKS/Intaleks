@@ -6,6 +6,7 @@
 
 import { PrismaClient, UserRole, BillingPeriod } from "@prisma/client";
 import bcrypt from "bcrypt";
+import { getCurrentAustralianIndustryMultiples } from "../data/current-australian-industry-multiples";
 
 const prisma = new PrismaClient();
 
@@ -202,6 +203,17 @@ const baseMultiples: BaseMultiple[] = [
   { country: "united states", industry: "other", scoreRange: "20-29", multiple: 1.5 },
   { country: "united states", industry: "other", scoreRange: "<20", multiple: 0.9 },
 ];
+
+// Keep the development seed aligned with the current Australian list.
+for (const currentMultiple of getCurrentAustralianIndustryMultiples()) {
+  const existingIndex = baseMultiples.findIndex((multiple) =>
+    multiple.country === currentMultiple.country &&
+    multiple.industry === currentMultiple.industry &&
+    multiple.scoreRange === currentMultiple.scoreRange,
+  );
+  if (existingIndex >= 0) baseMultiples.splice(existingIndex, 1);
+  baseMultiples.push(currentMultiple);
+}
 
 async function seedValuationMultiples() {
   console.log("\n📊 Seeding valuation multiples...");
