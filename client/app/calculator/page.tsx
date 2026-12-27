@@ -650,6 +650,12 @@ export default function CalculatorPage() {
     window.setTimeout(() => document.getElementById(`valuator-step-${fromStep + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
 
+  const navigateToStep = (stepNumber: number) => {
+    if (stepNumber > currentStep) return;
+    setOpenSections({ [stepNumber]: true });
+    window.setTimeout(() => document.getElementById(`valuator-step-${stepNumber}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+  };
+
   const handleShowReport = async () => {
     // Check authentication and subscription
     if (!isAuthenticated) {
@@ -1130,6 +1136,11 @@ export default function CalculatorPage() {
     if (!isStep4Complete) return 4;
     return 5;
   }, [isStep1Complete, isStep2Complete, isStep3Complete, isStep4Complete]);
+
+  const activeStep = useMemo(() => {
+    const openStep = Object.entries(openSections).find(([, isOpen]) => isOpen)?.[0];
+    return openStep ? Number(openStep) : currentStep;
+  }, [openSections, currentStep]);
 
   const steps = [
     { number: 1, label: "Company Info" },
@@ -1632,7 +1643,7 @@ export default function CalculatorPage() {
       </section>
       {/* Step Progress */}
       <div className="max-w-4xl mx-auto px-4">
-        <StepProgress steps={steps} currentStep={currentStep} completedSteps={completedSteps} />
+        <StepProgress steps={steps} currentStep={activeStep} completedSteps={completedSteps} maxNavigableStep={currentStep} onStepClick={navigateToStep} />
       </div>
 
       <div className="max-w-4xl mx-auto px-4 pt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -1645,7 +1656,7 @@ export default function CalculatorPage() {
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 pb-16 space-y-4">
         {/* Only the active step is shown. Continue controls the progression. */}
-        {openSections[1] && <AccordionSection title="Company Questionnaire" stepNumber={1} isOpen>
+        {openSections[1] && <div id="valuator-step-1"><AccordionSection title="Company Questionnaire" stepNumber={1} isOpen>
           <CompanyQuestionnaire companyName={companyName} onCompanyNameChange={setCompanyName} acn={acn} onAcnChange={setAcn} abn={abn} onAbnChange={setAbn} companyIdentifiersLocked={retailCompanyIdentifiersLocked} startedYear={startedYear} onStartedYearChange={setStartedYear} employees={employees} onEmployeesChange={setEmployees} stage={stage} onStageChange={setStage} valuationReason={valuationReason} onValuationReasonChange={setValuationReason} logo={companyLogo} onLogoChange={setCompanyLogo} />
           <div className="mt-6">
             <CountryIndustrySelector country={country} industry={industry} customMultiple={customMultiple} onCountryChange={setCountry} onIndustryChange={setIndustry} onCustomMultipleChange={setCustomMultiple} />
@@ -1663,7 +1674,7 @@ export default function CalculatorPage() {
               <Button className="bg-[#0d1117] hover:bg-[#1c2530]" onClick={() => continueToStep(1, isStep1Complete)}>Continue</Button>
             </div>
           </div>
-        </AccordionSection>}
+        </AccordionSection></div>}
 
         {/* STEP 2: Business Strength Questionnaire */}
         {openSections[2] && <div id="valuator-step-2"><AccordionSection title="Business Strength Assessment" stepNumber={2} isOpen>
@@ -1827,7 +1838,7 @@ export default function CalculatorPage() {
         </AccordionSection></div>}
 
         {/* STEP 5: Download */}
-        {openSections[5] && <AccordionSection title="Download Valuation Document (PDF)" stepNumber={5} isOpen>
+        {openSections[5] && <div id="valuator-step-5"><AccordionSection title="Download Valuation Document (PDF)" stepNumber={5} isOpen>
           <div className="py-6 space-y-6">
             <div>
               <Button variant="ghost" onClick={() => setOpenSections({ 4: true, 5: false })}>
@@ -1958,7 +1969,7 @@ export default function CalculatorPage() {
             </div>
 
           </div>
-        </AccordionSection>}
+        </AccordionSection></div>}
 
         {/* Subscribers can browse their history; retail buyers can access their paid reports. */}
         {isAuthenticated && (hasActiveSubscription || hasRetailValuationAccess) && (

@@ -22,23 +22,60 @@ const countries = [
   { value: "australia", label: "🇦🇺 Australia" },
 ];
 
-// Industry list (mapped to match database values)
 const industries = [
-  { value: "construction", label: "Construction" },
-  { value: "finance", label: "Finance" },
-  { value: "healthcare", label: "Healthcare" },
-  { value: "hospitality", label: "Hospitality" },
-  { value: "manufacturing", label: "Manufacturing" },
-  { value: "professional", label: "Professional Services" },
-  { value: "retail", label: "Retail" },
-  { value: "service", label: "Service" },
-  { value: "technology", label: "Technology" },
-  { value: "wholesale", label: "Wholesale" },
+  { value: "accommodation-motels-caravan-parks-leasehold", label: "Accommodation (Motels & Caravan Parks - Leasehold)" },
+  { value: "accounting-practices", label: "Accounting Practices" },
+  { value: "aged-care", label: "Aged Care" },
+  { value: "automotive-dealerships", label: "Automotive Dealerships" },
+  { value: "automotive-workshops-mechanical-panel", label: "Automotive Workshops (Mechanical & Panel)" },
+  { value: "childcare", label: "Childcare" },
+  { value: "cleaning-facilities-management", label: "Cleaning & Facilities Management" },
+  { value: "construction-building", label: "Construction & Building" },
+  { value: "education-training-rto", label: "Education & Training (RTO)" },
+  { value: "equipment-hire", label: "Equipment Hire" },
+  { value: "financial-planning-mortgage-broking", label: "Financial Planning & Mortgage Broking" },
+  { value: "fitness-gyms", label: "Fitness & Gyms" },
+  { value: "hair-beauty", label: "Hair & Beauty" },
+  { value: "healthcare-medical-dental-allied-health", label: "Healthcare (Medical / Dental / Allied Health)" },
+  { value: "hospitality-cafes-restaurants-takeaway", label: "Hospitality (Cafes / Restaurants / Takeaway)" },
+  { value: "labour-hire-recruitment", label: "Labour Hire & Recruitment" },
+  { value: "logistics-warehousing", label: "Logistics & Warehousing" },
+  { value: "manufacturing-engineering", label: "Manufacturing & Engineering" },
+  { value: "ndis-disability-services", label: "NDIS & Disability Services" },
+  { value: "online-retail-e-commerce", label: "Online Retail & E-commerce" },
+  { value: "professional-services-legal-consulting-marketing", label: "Professional Services (Legal / Consulting / Marketing)" },
+  { value: "pubs-hotels-leasehold", label: "Pubs & Hotels (Leasehold)" },
+  { value: "real-estate-agency-property-management", label: "Real Estate Agency & Property Management" },
+  { value: "retail-shopfront", label: "Retail (Shopfront)" },
+  { value: "security-services", label: "Security Services" },
+  { value: "supermarkets-convenience", label: "Supermarkets & Convenience" },
+  { value: "technology-it-services-software", label: "Technology (IT Services / Software)" },
+  { value: "trades-electrical-plumbing-air-conditioning", label: "Trades (Electrical / Plumbing / Air Conditioning)" },
+  { value: "transport-road-freight-courier", label: "Transport (Road Freight & Courier)" },
+  { value: "waste-environmental-services", label: "Waste & Environmental Services" },
+  { value: "wholesale-distribution", label: "Wholesale & Distribution" },
   { value: "other", label: "Other" },
+];
+
+const legacyIndustries = [
+  { value: "construction", label: "Construction (saved draft)" },
+  { value: "finance", label: "Finance (saved draft)" },
+  { value: "healthcare", label: "Healthcare (saved draft)" },
+  { value: "hospitality", label: "Hospitality (saved draft)" },
+  { value: "manufacturing", label: "Manufacturing (saved draft)" },
+  { value: "professional", label: "Professional Services (saved draft)" },
+  { value: "retail", label: "Retail (saved draft)" },
+  { value: "service", label: "Service (saved draft)" },
+  { value: "technology", label: "Technology (saved draft)" },
+  { value: "wholesale", label: "Wholesale (saved draft)" },
 ];
 
 export function CountryIndustrySelector({ country, industry, customMultiple, onCountryChange, onIndustryChange, onCustomMultipleChange }: CountryIndustrySelectorProps) {
   const { getMultiple, hasMultiple, isLoading = false } = useValuationMultiples();
+  const availableIndustries = industry && !industries.some((option) => option.value === industry)
+    ? [...industries, ...legacyIndustries.filter((option) => option.value === industry)]
+    : industries;
+  const selectedIndustryLabel = availableIndustries.find((option) => option.value === industry)?.label ?? industry;
 
   // Get the multiple for current country/industry from database
   const dbMultiple = getMultiple(country, industry);
@@ -78,7 +115,7 @@ export function CountryIndustrySelector({ country, industry, customMultiple, onC
                 <SelectValue placeholder="Select Industry" />
               </SelectTrigger>
               <SelectContent>
-                {industries.map((i) => {
+                {availableIndustries.map((i) => {
                   // Get base multiple from database for this country/industry
                   const baseMultiple = getMultiple(country, i.value) || 4.0;
                   return (
@@ -104,13 +141,13 @@ export function CountryIndustrySelector({ country, industry, customMultiple, onC
             <p className="text-xs text-gray-600 mt-2">
               {hasMultiple(country, industry) ? (
                 <>
-                  Base multiple for <strong className="capitalize">{industry}</strong> in <strong className="capitalize">{country}</strong>: <strong>{defaultMultiple}x</strong>
+                  Base multiple for <strong>{selectedIndustryLabel}</strong> in <strong className="capitalize">{country}</strong>: <strong>{defaultMultiple}x</strong>
                   <br />
-                  <span className="text-gray-500">Note: Final multiple will be adjusted based on your questionnaire score (×1.0, ×0.8, or ×0.5)</span>
+                  <span className="text-gray-500">Note: Final multiple will be adjusted based on your questionnaire score (×1.0, ×0.8, ×0.5, or ×0.3)</span>
                 </>
               ) : (
                 <>
-                  Default base for <strong className="capitalize">{industry}</strong>: <strong>{defaultMultiple}x</strong>. Adjust if needed.
+                  Default base for <strong>{selectedIndustryLabel}</strong>: <strong>{defaultMultiple}x</strong>. Adjust if needed.
                   <br />
                   <span className="text-gray-500">Note: Final multiple will be adjusted based on your questionnaire score</span>
                 </>
