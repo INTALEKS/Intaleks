@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Check,
@@ -16,7 +15,6 @@ import {
 import { Navbar } from "@/components/home/Navbar";
 import { Footer } from "@/components/home/Footer";
 
-const guidePath = "/divorce-separation/survival-kit.pdf";
 const videoPath = "/intaleks-valuation-walkthrough.mp4";
 
 const guidePoints = [
@@ -70,109 +68,10 @@ const comparisonRows = [
   ["Suitable for", "Initial understanding and settlement preparation", "Complex matters, disputed values or expert evidence"],
 ];
 
-function GuideFormDemo() {
-  const [submitted, setSubmitted] = useState(false);
-  const [wantsUpdates, setWantsUpdates] = useState(false);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitted(true);
-  }
-
+function GuideFormEmbed() {
   return (
     <div className="relative z-10 rounded-[24px] border border-[#dce6f4] bg-white p-5 shadow-[0_28px_80px_rgba(16,41,71,0.16)] sm:p-7 lg:p-8">
-      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#dbe8ff] bg-[#f4f8ff] p-4">
-        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e2edff] text-[#2f78e6]">
-          <FileText aria-hidden="true" className="h-4 w-4" />
-        </span>
-        <div>
-          <p className="text-sm font-bold text-[#13294b]">MailerLite demo form</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#52647e]">
-            Preview only. This form does not store or send your details.
-          </p>
-        </div>
-      </div>
-
-      {submitted ? (
-        <div className="py-3 text-center" aria-live="polite">
-          <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#e8f1ff] text-[#2f78e6]">
-            <Check aria-hidden="true" className="h-7 w-7" strokeWidth={2.5} />
-          </span>
-          <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-[#13294b]">Your guide is ready</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#596b83]">
-            This is a local preview. No email was sent and no subscriber was added.
-          </p>
-          <a
-            href={guidePath}
-            download
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2f78e6] px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(47,120,230,0.24)] transition hover:bg-[#1f63cb] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#13294b] sm:w-auto"
-          >
-            <FileText aria-hidden="true" className="h-4 w-4" />
-            Download the guide
-          </a>
-          <button
-            type="button"
-            onClick={() => setSubmitted(false)}
-            className="mx-auto mt-4 block min-h-11 rounded-lg px-3 text-sm font-semibold text-[#3567ae] underline decoration-[#9bb9e8] underline-offset-4 hover:text-[#13294b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f78e6]"
-          >
-            Preview the form again
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <h2 className="text-[clamp(23px,3vw,29px)] font-extrabold leading-tight tracking-[-0.025em] text-[#13294b]">
-            Get the free guide
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#596b83]">
-            The Divorce &amp; Business Valuation Survival Kit. Your five-page guide to understanding business value for property settlement, sent straight to your inbox once connected.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-[#203653]">
-              First name
-              <input name="fields[name]" autoComplete="given-name" required placeholder="Jane" className="mt-1.5 min-h-12 w-full rounded-xl border border-[#ccd9eb] bg-white px-3.5 text-base font-normal text-[#13294b] outline-none transition placeholder:text-[#8b98a9] focus:border-[#2f78e6] focus:ring-4 focus:ring-[#2f78e6]/10" />
-            </label>
-            <label className="block text-sm font-semibold text-[#203653]">
-              Last name <span className="font-normal text-[#7d8999]">(optional)</span>
-              <input name="fields[last_name]" autoComplete="family-name" placeholder="Smith" className="mt-1.5 min-h-12 w-full rounded-xl border border-[#ccd9eb] bg-white px-3.5 text-base font-normal text-[#13294b] outline-none transition placeholder:text-[#8b98a9] focus:border-[#2f78e6] focus:ring-4 focus:ring-[#2f78e6]/10" />
-            </label>
-            <label className="block text-sm font-semibold text-[#203653] sm:col-span-2">
-              Email
-              <input name="fields[email]" type="email" autoComplete="email" required placeholder="jane@example.com" className="mt-1.5 min-h-12 w-full rounded-xl border border-[#ccd9eb] bg-white px-3.5 text-base font-normal text-[#13294b] outline-none transition placeholder:text-[#8b98a9] focus:border-[#2f78e6] focus:ring-4 focus:ring-[#2f78e6]/10" />
-            </label>
-            <label className="block text-sm font-semibold text-[#203653]">
-              Mobile <span className="font-normal text-[#7d8999]">(optional)</span>
-              <input name="fields[phone]" type="tel" autoComplete="tel" placeholder="04xx xxx xxx" className="mt-1.5 min-h-12 w-full rounded-xl border border-[#ccd9eb] bg-white px-3.5 text-base font-normal text-[#13294b] outline-none transition placeholder:text-[#8b98a9] focus:border-[#2f78e6] focus:ring-4 focus:ring-[#2f78e6]/10" />
-            </label>
-            <label className="block text-sm font-semibold text-[#203653]">
-              Who owns the business?
-              <select name="fields[business_owner]" defaultValue="" className="mt-1.5 min-h-12 w-full rounded-xl border border-[#ccd9eb] bg-white px-3.5 text-base font-normal text-[#13294b] outline-none transition focus:border-[#2f78e6] focus:ring-4 focus:ring-[#2f78e6]/10">
-                <option value="" disabled>Select an option</option>
-                <option>I do</option>
-                <option>My former partner does</option>
-                <option>We both do</option>
-                <option>Not sure yet</option>
-              </select>
-            </label>
-          </div>
-
-          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-[#e0e8f3] bg-[#fbfcfe] p-3.5 text-sm leading-relaxed text-[#52647e]">
-            <input type="checkbox" checked={wantsUpdates} onChange={(event) => setWantsUpdates(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#2f78e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f78e6]" />
-            <span>
-              I’d also like occasional Intaleks tips and campaign emails. I can unsubscribe at any time.
-              <span className="mt-1 block text-xs text-[#7d8999]">Optional. Leave unticked if you only want the guide.</span>
-            </span>
-          </label>
-
-          <button type="submit" className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2f78e6] px-5 py-3 text-base font-extrabold text-white shadow-[0_10px_24px_rgba(47,120,230,0.24)] transition hover:bg-[#1f63cb] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#13294b]">
-            Send me the free guide
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-[#718096]">
-            Demo only. Connecting MailerLite will enable guide delivery and the optional email sequence.
-          </p>
-        </form>
-      )}
+      <div className="ml-embedded" data-form="HNmWiB" role="region" aria-label="Request the divorce and business valuation guide" />
     </div>
   );
 }
@@ -228,7 +127,7 @@ export default function DivorceSeparationLanding() {
                 <Image src="/divorce-separation/survival-kit-page-2.jpg" alt="" width={176} height={240} className="absolute left-1/2 top-6 w-[150px] -translate-x-[4%] rotate-[7deg] rounded-md shadow-[0_18px_40px_rgba(19,41,75,0.22)] sm:w-[176px]" />
                 <Image src="/divorce-separation/survival-kit-cover.jpg" alt="" width={190} height={270} className="absolute left-1/2 top-0 w-[165px] -translate-x-[80%] -rotate-[5deg] rounded-md shadow-[0_24px_50px_rgba(19,41,75,0.3)] sm:w-[190px]" />
               </div>
-              <GuideFormDemo />
+              <GuideFormEmbed />
             </div>
           </div>
         </section>
