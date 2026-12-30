@@ -43,7 +43,7 @@ const navLinks: NavItem[] = [
   { href: "/forum", label: "Forum" },
 ];
 
-export function Navbar({ campaignCta = false }: { campaignCta?: boolean }) {
+export function Navbar({ campaignCta = false, campaignCtaLabel = "Get started" }: { campaignCta?: boolean; campaignCtaLabel?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [learningOpen, setLearningOpen] = useState(false);
@@ -130,7 +130,7 @@ export function Navbar({ campaignCta = false }: { campaignCta?: boolean }) {
                 ) : campaignCta ? (
                   <Link href="/calculator" onClick={() => setMobileMenuOpen(false)}>
                     <Button size="sm" className="w-full bg-blue-500 text-white hover:bg-blue-600">
-                      Get started
+                      {campaignCtaLabel}
                     </Button>
                   </Link>
                 ) : (
@@ -277,7 +277,7 @@ export function Navbar({ campaignCta = false }: { campaignCta?: boolean }) {
           ) : campaignCta ? (
             <Link href="/calculator">
               <Button size="sm" className="bg-blue-500 text-white hover:bg-blue-600">
-                Get started
+                {campaignCtaLabel}
               </Button>
             </Link>
           ) : (
